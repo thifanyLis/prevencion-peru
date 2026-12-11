@@ -2,29 +2,108 @@
 
 Primer avance independiente del módulo 2. React con JavaScript, Bootstrap 5, Leaflet, Node.js/Express y PostgreSQL. Versión 1.0, 11 de diciembre de 2026.
 
-## Ejecutar en Windows con PostgreSQL instalado
+## Abrir y ejecutar en Visual Studio Code (Windows)
 
-Requisitos: Node.js 22.12 o superior (probado con 24.19), npm y PostgreSQL 18 o 19 instalado en su ruta habitual. No requiere pgAdmin, una cuenta de usuario ni una clave de Google Maps. La primera instalación necesita internet.
+### 1. Instalar los requisitos
 
-Abre PowerShell en esta carpeta y ejecuta:
+Antes de iniciar, instala:
+
+- [Visual Studio Code](https://code.visualstudio.com/).
+- [Node.js](https://nodejs.org/) 22.12 o superior, que incluye npm. El proyecto se probó con Node.js 24.19.
+- [PostgreSQL](https://www.postgresql.org/download/windows/) 18 o 19. El script busca su instalación en `C:\Program Files\PostgreSQL\18\bin` o `C:\Program Files\PostgreSQL\19\bin`.
+
+La primera instalación necesita internet. El script prepara una base local propia para la demostración; no necesitas crearla desde pgAdmin ni configurar una contraseña para ese arranque.
+
+### 2. Descargar el proyecto
+
+1. Abre este repositorio en GitHub.
+2. Pulsa el botón verde **Code** y selecciona **Download ZIP**.
+3. Cuando termine la descarga, haz clic derecho en el ZIP y elige **Extraer todo**.
+4. Guarda la carpeta extraída en Documentos o en otra ubicación que recuerdes.
+
+Si ya descargaste y extrajiste el proyecto, continúa con el siguiente paso.
+
+### 3. Abrir la carpeta correcta en VS Code
+
+1. Abre **Visual Studio Code**.
+2. Selecciona **Archivo → Abrir carpeta…** (**File → Open Folder…**).
+3. Busca la carpeta extraída y abre la que contiene estos archivos:
+
+   ```text
+   README.md
+   package.json
+   INICIAR-DEMO.ps1
+   src/
+   server/
+   ```
+
+   Según cómo descargaste el proyecto, puede llamarse `prevencion-peru`, `prevencion-peru-main` o estar dentro de otra carpeta. Lo importante es que `INICIAR-DEMO.ps1` y `package.json` aparezcan directamente en el explorador lateral de VS Code.
+
+### 4. Iniciar la aplicación desde la terminal
+
+1. En VS Code, selecciona **Terminal → Nueva terminal** (**Terminal → New Terminal**).
+2. Comprueba que la terminal seleccionada sea **PowerShell**. Puedes elegirla desde la flecha junto al botón **+** del panel de terminal.
+3. Copia este comando, pégalo en la terminal y presiona **Enter**:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\INICIAR-DEMO.ps1
+   ```
+
+4. Espera mientras se instalan las dependencias, se prepara PostgreSQL, se cargan los datos del piloto y se compila la interfaz. La primera ejecución puede tardar varios minutos.
+5. Cuando aparezca este mensaje, la aplicación estará lista:
+
+   ```text
+   M2 listo: http://localhost:3000/prevencion (postgres)
+   ```
+
+Mantén esa terminal abierta mientras uses la aplicación.
+
+### 5. Abrir la página en el navegador
+
+Abre Chrome, Edge u otro navegador y entra en:
+
+**http://localhost:3000/prevencion**
+
+También puedes mantener presionada la tecla **Ctrl** y hacer clic en el enlace que aparece en la terminal de VS Code.
+
+Al entrar, pulsa **Explorar el piloto de Trujillo** para recorrer la demostración. `localhost` corresponde a la computadora donde ejecutaste el proyecto: subir el código a GitHub no inicia un servidor público.
+
+### 6. Detenerla y volver a abrirla
+
+Para detener la web, selecciona su terminal y presiona **Ctrl + C**. Después, ejecuta este comando para detener la base local de la demostración:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\INICIAR-DEMO.ps1
+powershell -ExecutionPolicy Bypass -File .\DETENER-DEMO.ps1
 ```
 
-El script instala las dependencias, crea un clúster local propio en `.runtime/pgdata`, crea la base `prevencion`, aplica la migración, carga el piloto, compila e inicia la aplicación. La base escucha únicamente en `127.0.0.1:55433`, con autenticación local de confianza para esta demostración. No modifica tu servicio PostgreSQL existente. La web abre en **http://localhost:3000/prevencion**.
+Para usarla otro día, abre la misma carpeta en VS Code y repite el comando de inicio del paso 4. Los datos locales permanecen en `.runtime/pgdata`; los acuerdos y la mochila se conservan en el navegador donde los marcaste.
 
-Si esos puertos ya están ocupados, usa:
+### Si aparece un problema al iniciar
+
+| Mensaje o situación | Qué hacer |
+|---|---|
+| No se encuentra `INICIAR-DEMO.ps1` | Abre la carpeta que contiene ese archivo. Si la terminal quedó en otra ubicación, abre una nueva terminal desde la carpeta del proyecto. |
+| No se reconoce `node` o `npm` | Instala Node.js y cierra y vuelve a abrir VS Code para que reconozca la instalación. |
+| No se encuentra PostgreSQL | Instala PostgreSQL 18 o 19 en la ruta habitual, o usa la instalación manual explicada más abajo. |
+| El puerto está ocupado | Si ya tenías abierta la aplicación, usa esa terminal o detenla antes de volver a iniciar. Para otra instancia, consulta el comando de puertos alternativos de abajo. |
+| La página no abre | Revisa que la terminal haya mostrado `M2 listo`, que siga ejecutándose y que estés usando el puerto indicado en su enlace. |
+
+Para usar puertos alternativos:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\INICIAR-DEMO.ps1 -DatabasePort 55434 -WebPort 3001
 ```
 
-Conserva el mismo puerto de base en siguientes arranques. Detén primero la web con Ctrl+C y luego la base con:
+En ese caso abre **http://localhost:3001/prevencion**. Conserva los mismos puertos en los siguientes arranques. Si la base local ya estaba ejecutándose, detén primero la web y ejecuta `DETENER-DEMO.ps1` antes de cambiar de puerto.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\DETENER-DEMO.ps1
-```
+### Dónde editar el código
+
+- `src/main.jsx`: pantallas e interacciones de React.
+- `src/style.css`: diseño y estilos.
+- `server/`: API de Express y acceso a los datos.
+- `data/`: catálogos y datos del piloto.
+
+Para ver cambios con el arranque de demostración, guarda los archivos, detén la aplicación y vuelve a ejecutar `INICIAR-DEMO.ps1`; el script recompila la interfaz. El procedimiento manual siguiente también permite usar el servidor de desarrollo con recarga automática.
 
 ## Instalación manual desde cero
 
