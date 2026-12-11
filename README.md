@@ -9,25 +9,51 @@ Primer avance independiente del módulo 2. React con JavaScript, Bootstrap 5, Le
 Antes de iniciar, instala:
 
 - [Visual Studio Code](https://code.visualstudio.com/).
+- [Git para Windows](https://git-scm.com/downloads/win), necesario para clonar y recibir actualizaciones. Después de instalarlo, cierra y vuelve a abrir VS Code.
 - [Node.js](https://nodejs.org/) 22.12 o superior, que incluye npm. El proyecto se probó con Node.js 24.19.
 - [PostgreSQL](https://www.postgresql.org/download/windows/) 18 o 19. El script busca su instalación en `C:\Program Files\PostgreSQL\18\bin` o `C:\Program Files\PostgreSQL\19\bin`.
 
 La primera instalación necesita internet. El script prepara una base local propia para la demostración; no necesitas crearla desde pgAdmin ni configurar una contraseña para ese arranque.
 
-### 2. Descargar el proyecto
+### 2. Clonar el repositorio (recomendado para el equipo)
 
-1. Abre este repositorio en GitHub.
-2. Pulsa el botón verde **Code** y selecciona **Download ZIP**.
-3. Cuando termine la descarga, haz clic derecho en el ZIP y elige **Extraer todo**.
-4. Guarda la carpeta extraída en Documentos o en otra ubicación que recuerdes.
+Clonar crea una copia del proyecto conectada a GitHub. Se hace una sola vez; después puedes recibir los cambios publicados con `git pull`, sin descargar otro ZIP.
 
-Si ya descargaste y extrajiste el proyecto, continúa con el siguiente paso.
+**Desde Visual Studio Code:**
+
+1. Abre **Visual Studio Code**.
+2. Presiona **Ctrl + Shift + P** para abrir la paleta de comandos.
+3. Escribe **Git: Clone** (o **Git: Clonar**) y selecciona ese comando.
+4. Pega la URL del repositorio y presiona **Enter**:
+
+   ```text
+   https://github.com/thifanyLis/prevencion-peru.git
+   ```
+
+5. Elige una carpeta donde guardar el proyecto, por ejemplo **Documentos**. Git creará dentro una carpeta llamada `prevencion-peru`.
+6. Cuando VS Code pregunte si deseas abrir el repositorio clonado, selecciona **Abrir** (**Open**).
+7. Continúa con el paso 3 para comprobar la carpeta y luego inicia la aplicación con el paso 4.
+
+**Alternativa desde PowerShell:** abre una terminal en la carpeta donde quieres guardar el proyecto y ejecuta:
+
+```powershell
+git clone https://github.com/thifanyLis/prevencion-peru.git
+cd prevencion-peru
+```
+
+Después abre esa carpeta mediante **Archivo → Abrir carpeta…** en VS Code. Si el comando `code` está disponible en tu terminal, también puedes ejecutar `code .` desde `prevencion-peru`.
+
+**Si ya clonaste el proyecto**, abre esa misma carpeta. Para recibir cambios posteriores, sigue la sección **7. Actualizar el proyecto cuando haya cambios en GitHub**.
+
+#### Alternativa: descargar el ZIP
+
+También puedes abrir este repositorio en GitHub, seleccionar **Code → Download ZIP**, extraerlo con **Extraer todo** y abrir la carpeta resultante en VS Code. Una descarga ZIP no queda conectada a GitHub: para trabajar en equipo y actualizar con `git pull`, utiliza la clonación.
 
 ### 3. Abrir la carpeta correcta en VS Code
 
 1. Abre **Visual Studio Code**.
 2. Selecciona **Archivo → Abrir carpeta…** (**File → Open Folder…**).
-3. Busca la carpeta extraída y abre la que contiene estos archivos:
+3. Busca la carpeta clonada o extraída y abre la que contiene estos archivos:
 
    ```text
    README.md
@@ -78,11 +104,44 @@ powershell -ExecutionPolicy Bypass -File .\DETENER-DEMO.ps1
 
 Para usarla otro día, abre la misma carpeta en VS Code y repite el comando de inicio del paso 4. Los datos locales permanecen en `.runtime/pgdata`; los acuerdos y la mochila se conservan en el navegador donde los marcaste.
 
+### 7. Actualizar el proyecto cuando haya cambios en GitHub
+
+Cuando se publiquen nuevos cambios en la rama `main`, cada compañero puede actualizar su copia clonada así:
+
+1. Abre en VS Code la misma carpeta `prevencion-peru` que clonaste.
+2. Si la aplicación está ejecutándose, detén la web con **Ctrl + C** en su terminal.
+3. En la terminal PowerShell de esa carpeta, descarga los cambios:
+
+   ```powershell
+   git pull --ff-only origin main
+   ```
+
+   Si aparece `Already up to date`, ya tienes los cambios publicados. Si Git muestra un error por cambios locales o ramas divergentes, resuélvelo con el equipo antes de continuar; conserva tus modificaciones.
+
+4. Cuando la actualización termine sin errores, instala las dependencias indicadas por la nueva versión:
+
+   ```powershell
+   npm.cmd ci
+   ```
+
+5. Cuando termine la instalación, vuelve a iniciar la aplicación:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\INICIAR-DEMO.ps1
+   ```
+
+6. Espera el mensaje `M2 listo` y abre o recarga **http://localhost:3000/prevencion**. Si usabas puertos alternativos, conserva esos mismos parámetros y abre su enlace correspondiente.
+
+El script vuelve a aplicar las migraciones, cargar los catálogos del piloto y compilar la interfaz. La base de datos de cada compañero sigue siendo local; las marcas personales de mochila y acuerdos permanecen en su navegador.
+
+Los cambios deben estar **guardados en un commit y subidos a GitHub** para que los demás puedan recibirlos. Guardar un archivo en la computadora de una persona no actualiza automáticamente las copias del resto del equipo. Quien solo quiera consultar la demostración puede limitarse a clonar, actualizar e iniciar; no necesita subir cambios.
+
 ### Si aparece un problema al iniciar
 
 | Mensaje o situación | Qué hacer |
 |---|---|
 | No se encuentra `INICIAR-DEMO.ps1` | Abre la carpeta que contiene ese archivo. Si la terminal quedó en otra ubicación, abre una nueva terminal desde la carpeta del proyecto. |
+| No aparece **Git: Clone** o no se reconoce `git` | Instala Git para Windows y cierra y vuelve a abrir VS Code. |
 | No se reconoce `node` o `npm` | Instala Node.js y cierra y vuelve a abrir VS Code para que reconozca la instalación. |
 | No se encuentra PostgreSQL | Instala PostgreSQL 18 o 19 en la ruta habitual, o usa la instalación manual explicada más abajo. |
 | El puerto está ocupado | Si ya tenías abierta la aplicación, usa esa terminal o detenla antes de volver a iniciar. Para otra instancia, consulta el comando de puertos alternativos de abajo. |
